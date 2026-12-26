@@ -77,8 +77,9 @@ Apple requires a paid Developer Program membership ($99/year) to distribute apps
 
 - **“Storage system verify or repair failed” (error -69716):** macOS checked the drive’s file system before resizing it and found a problem. Open Disk Utility, select the T7 itself (the top-level entry, not just the volume), and run **First Aid**. Once it reports the drive is OK, run the fix again.
 - **The fix seems stuck:** if the drive activity stays at zero for more than fifteen minutes, click **Copy Diagnostics** and get in touch.
+- **The fix ran but the drive is still slow:** plug the drive straight into your Mac (no hub or dock) with the cable it came with, then run the benchmark again. A USB 2 cable, port, or hub limits any drive to about 40 MB/s, which the fix can’t change. If the benchmark is still slow, click **Copy Diagnostics** right after it and get in touch.
 
-To report a bug, [open an issue](https://github.com/minimaldesign/T7-Speed-Restore/issues) or use the email address in the [FAQ on fixt7.com](https://fixt7.com/#faq). Click **Copy Diagnostics** in the top-right corner of the app and paste the result into your message. It includes your macOS version, the drive’s partition layout, and the app’s log. If you can, also add your T7 model and capacity, and the benchmark numbers before and after running the fix.
+To report a bug, [open an issue](https://github.com/minimaldesign/T7-Speed-Restore/issues) or use the email address in the [FAQ on fixt7.com](https://fixt7.com/#faq). Click **Copy Diagnostics** in the top-right corner of the app and paste the result into your message. It includes your macOS version, the drive’s model, partition layout, and USB connection, the app’s log, and the results of any benchmarks you ran since dropping the drive. If the drive is still slow after the fix, run the benchmark before you copy the diagnostics, so the numbers are in there.
 
 ---
 

@@ -160,7 +160,10 @@ runtime). Keep it intact.
   physical disk and every partition, the full `diskutil list`, and the
   debug log into one report, copied to the clipboard and saved to
   `/tmp/t7fixer-diagnostics.txt`. Works even when detection refused the
-  drive, which is when the debug log does not exist yet.
+  drive, which is when the debug log does not exist yet. Also carries a
+  "This session" section (the last fix and the in-memory benchmark
+  history, labelled before/after the fix) and the drive's I/O Registry
+  path (see "Fix ran, speed unchanged" under Gotchas).
 - `T7HelperProtocol.swift` — `@objc` XPC protocol + shared constants
   (`T7HelperConstants.machServiceName`, `partitionLabel`, `partitionSizeGB`,
   `fstabMarker`). Shared between main app and helper target.
@@ -364,6 +367,34 @@ Every entry here cost a debugging cycle to discover.
   first non-empty one. For strings we still don't anticipate, the UI offers
   a "Use This Drive Anyway" override that re-runs detection with
   `allowUnrecognizedModel: true` (all other safety checks still apply).
+
+### Fix ran, speed unchanged
+
+- **A debug log cannot tell a fix that worked from one that changed
+  nothing.** GitHub issue 5 (2 TB Shield, "PSSD T7 Shield", FileVault
+  volume) had a flawless log: old T7FIXER removed, APFS grown and shrunk,
+  new exFAT partition created. The report had no benchmark numbers and
+  nothing about the USB link, so there was nothing to triage with. Copy
+  Diagnostics now includes both. Before theorizing about such a report,
+  read "This session" (was the drive ever in the ~2 MB/s state, and did the
+  number move?) and the I/O Registry path (`Device Speed` 2 means a
+  USB 2 link, which caps at ~40 MB/s and is not the bug).
+
+- **The I/O Registry path is read in-process with IOKit**, walking from
+  the whole disk's IOMedia to the root. `system_profiler SPUSBDataType`
+  no longer lists devices on macOS 26. `bcdDevice` on the USB device entry
+  and `Product Revision Level` in `Device Characteristics` are the
+  firmware revision. `IOStorageFeatures` containing `Unmap` means macOS
+  can send the drive TRIM. Serial numbers are filtered out because users
+  paste the report into public issues.
+
+- **Open question: does a re-run do anything?** Nobody knows why creating
+  the partition restores speed. If it is the TRIM that formatting sends
+  for the new partition's blocks, a re-run TRIMs the same 25 GB at the
+  same offset as last time, blocks nothing has written to since, and
+  would free nothing new. Issue 5's run was such a re-run. Unverified
+  either way: collect `IOStorageFeatures` and before/after numbers from
+  reports before changing the script on this theory.
 
 ### Detection refusal modes
 

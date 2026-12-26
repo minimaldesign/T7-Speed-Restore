@@ -81,8 +81,14 @@ struct ContentView: View {
     private func copyDiagnostics() {
         isGatheringDiagnostics = true
         diagnosticsStatus = nil
+        // Benchmark results and the fix outcome only exist in memory, so
+        // they are captured here and travel with the report.
+        let session = Diagnostics.sessionSummary(fix: fixCoordinator.state,
+                                                 benchmarks: benchmarkCoordinator.history)
         Task {
-            let report = await Diagnostics.gather(for: lastDroppedURL ?? drive.map { URL(fileURLWithPath: $0.mountPath) })
+            let report = await Diagnostics.gather(
+                for: lastDroppedURL ?? drive.map { URL(fileURLWithPath: $0.mountPath) },
+                session: session)
             diagnosticsStatus = Diagnostics.deliver(report)
             isGatheringDiagnostics = false
             try? await Task.sleep(for: .seconds(8))
